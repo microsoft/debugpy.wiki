@@ -17,7 +17,7 @@ print('hello world')
 Connect to the remote machine over ssh using SSH client of your choice. For this example, you will need to forward your local port to remote. In this case we are connecting to the remote using SSH private key (see your SSH server config on how to set this up) using OpenSSH client on windows (local machine).
 
 ```
-> ssh -2 -L 5678:127.0.0.1:5678 -i C:\Users\user1\keys\az-kanadig001-ssh.ppk -l user1 remote1
+> ssh -2 -L 5678:127.0.0.1:5678 -i C:\Users\user1\keys\remote1-ssh.ppk -l user1 remote1
 ```
 
 The above command forwards connections to port 5678 on the local machine to port 5678 on the remote machine. This is as though you are connecting to the debugger as if you were working directly on the remote. (Note: if you want full IDE experience we recommend using VSCode with Remote SSH extension and Python extension). You will get a remote shell after the ssh command is done executing.
