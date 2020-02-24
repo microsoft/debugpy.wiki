@@ -4,7 +4,7 @@ These instructions provide a secure way to use the debugger on a remote machine 
 
 ## Connecting to remote debug server over SSH
 
-[Local machine (ssh client)] <--------SSH--------> [Remote Machine (ssh server)]
+[[images/ssh-simple.png]]
 
 In this example the remote machine is ubuntu and local machine is windows. These steps are applicable to any combination of local or remote OS. The only requirement is that local machine should have SSH client, and the remote machine should be running a SSH server.
 
