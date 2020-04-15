@@ -193,5 +193,32 @@ foo()
 
 ### `configure()`
 
-TBD
+Sets a debug property that must be known to the debug server before the client connects. Such properties can be used directly in "launch" configurations, because in that case the debuggee process after the configuration is passed. But for "attach" configurations, the process can run for a long time before it receives the debug configuration from an attaching client, and thus a different mechanism must be used to set the property values.
+
+Currently, the only property like that is `"subProcess"`.
+
+This function must be called before calling `connect()` or `listen()`.
+
+##### Usage
+
+```py
+debugpy.configure({"property": value, ...})
+debugpy.configure(property=value, ...)
+```
+
+##### Example
+
+If you don't want the debug server to automatically inject itself into subprocesses spawned by the process you're attaching to, specify it like so:
+```json5
+debugpy.configure(subProcess=False)
+debugpy.listen(...)
+```
+
+This is the "attach" equivalent to the following "launch" debug configuration:
+```json5
+{
+    "subProcess": false
+}
+```
+
 
