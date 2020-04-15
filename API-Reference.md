@@ -10,8 +10,8 @@
 | `listen()`              | Set up the debug server to listen for incoming DAP client connections.             |
 | `log_to()`              | Turn on debug server logging and configure path to which logs are written.         |
 | `trace_this_thread()`   | Enable or disable tracing on a per-thread basis.                                   |
-| `wait_for_client()`     | Block running user code until DAP client or IDE is connected.                      |
-
+| `wait_for_client()`     | Block running user code until a DAP client is connected.                           |
+ 
 ## API Usage with examples
 
 ### Debugging a simple script
@@ -45,9 +45,21 @@ print('Hello World')
 
 List ordered by most frequently used to lest frequently used.
 
+### `connect(address)`
+
+Tells the debug server to connect to a DAP client that is accepting connections on the specified address. In Visual Studio Code, this corresponds to a `"request": "attach"` debug configuration with `"listen"`. 
+
+- `address` : address must be either a `(host, port)` tuple, as defined by the standard `socket` module for the `AF_INET` address family, or a port number by itself. If only the port is specified, host defaults to "127.0.0.1". 
+
+##### Usage
+
+```py
+debugpy.connect(5678)
+debugpy.connect(('localhost', 5678))
+
 ### `listen(address)`
 
-Tells the debug server to listen for incoming DAP client connections on the specified network interface and port.
+Tells the debug server to listen for incoming DAP client connections on the specified network interface and port. In Visual Studio Code, this corresponds to a `"request": "attach"` debug configuration with `"connect"`. 
 
 - `address` : address must be either a `(host, port)` tuple, as defined by the standard `socket` module for the `AF_INET` address family, or a port number by itself. If only the port is specified, host defaults to "127.0.0.1". If port is set to 0, an unused ephemeral port is picked instead.
 
@@ -85,7 +97,7 @@ debugpy.wait_for_client.cancel()
 
 ### `debug_this_thread()`
 
-Makes the debugger aware of the current thread, and start tracing it. Must be called on any background thread that is started by means other than the usual Python APIs (i.e. the "threading" module), in order for breakpoints to work on that thread.
+Makes the debugger aware of the current thread, and start tracing it. Must be called on any background thread that is started by means other than the usual Python APIs (i.e. the `threading` module), in order for breakpoints to work on that thread.
 
 ##### Usage
 
