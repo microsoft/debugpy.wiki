@@ -1,15 +1,16 @@
 # Overview
 
-| API                     | Description                                                       |
-| ----------------------- | ----------------------------------------------------------------- |
-| `breakpoint()`          | Break on the next line when connected to client.                  |
-| `configure()`           | TBD                                                               |
-| `debug_this_thread()`   | Used to identify python threads created using native APIs.        |
-| `is_client_connected()` | Check if IDE or Debug Adapter Protocol (DAP) Client is connected. |
-| `listen()`              | Recommended way to run the debug server.                          |
-| `log_to()`              | Turn on logging and configure logging path.                       |
-| `trace_this_thread()`   | Enable or Disable tracing on a per thread basis.                  |
-| `wait_for_client()`     | Block running user code until DAP client or IDE is connected.     |
+| API                     | Description                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `breakpoint()`          | Break on the following line, if a client is connected; no-op otherwise.            |
+| `configure()`           | Set debug properties that cannot be set in debug configuration.                    |
+| `connect()`             | Connect the debug server to a DAP client that is waiting for incoming connections. |
+| `is_client_connected()` | Check whether a client is connected to this debug server.                          |
+| `debug_this_thread()`   | Used to identify python threads created using native APIs.                         |
+| `listen()`              | Set up the debug server to listen for incoming DAP client connections.             |
+| `log_to()`              | Turn on debug server logging and configure path to which logs are written.         |
+| `trace_this_thread()`   | Enable or disable tracing on a per-thread basis.                                   |
+| `wait_for_client()`     | Block running user code until DAP client or IDE is connected.                      |
 
 ## API Usage with examples
 
@@ -21,22 +22,21 @@ Consider the following script:
 print('Hello World')
 ```
 
-First let us import `debugpy` and start the debug server. The code below load the debugger and ster the debug server. But it will not block until you connect to it. this means if you run it by the time you attach using your IDE of choice it will probably already finish and exit.
+First, let's import `debugpy` and start the debug server. 
 
 ```py
 import debugpy
-debugpy.listen(5678) # Loads the debugger and starts the debug server at 127.0.0.1:5678.
+debugpy.listen(5678)  # listen for incoming DAP client connections on 127.0.0.1:5678
 
 print('Hello World')
 ```
 
-Let us add `wait_for_client()` to block your code from running until you have connected to the debug server.
+The code above does that, but it will not block execution until a DAP client is attached - the script just continues running. If you run it, by the time you attach using your IDE of choice, it will probably already finish and exit - thus, if a breakpoint is set on `print`, it might not be hit. Let's add `wait_for_client()` to block your code from running until you can attach to it.
 
 ```py
 import debugpy
-debugpy.listen(("localhost", 5678)) # Loads the debugger and starts the debug server.
-
-debugpy.wait_for_client() # Blocks until you have connected to the debug server.
+debugpy.listen(("localhost", 5678))  # listen for incoming DAP client connections
+debugpy.wait_for_client()  # wait for a client to connect
 
 print('Hello World')
 ```
@@ -47,11 +47,11 @@ List ordered by most frequently used to lest frequently used.
 
 ### `listen(address)`
 
-Loads the debugger and starts the debug server at the specified port.
+Tells the debug server to listen for incoming DAP client connections on the specified network interface and port.
 
-- `address` : address must be either a (host, port) tuple, as defined by the standard `socket` module for the `AF_INET` address family, or a port number. If only the port is specified, host defaults to "127.0.0.1".
+- `address` : address must be either a `(host, port)` tuple, as defined by the standard `socket` module for the `AF_INET` address family, or a port number by itself. If only the port is specified, host defaults to "127.0.0.1". If port is set to 0, an unused ephemeral port is picked instead.
 
-Returns a tuple (host interface, port) on which the debug server is actually listening.
+Returns a `(host, port)` tuple indicating the actual interface and port on which the debug server is listening. The return value is typically used when the function was called with port set to 0.
 
 ##### Usage
 
@@ -63,13 +63,13 @@ debugpy.listen(('localhost', 5678))
 debugpy.listen(('0.0.0.0', 5678))
 
 # if you don't want to select the port yourself
-debugpy.listen(0)
-debugpy.listen(('localhost', 0))
+_, port = debugpy.listen(0)
+host, port = debugpy.listen(('localhost', 0))
 ```
 
 ### `wait_for_client()`
 
-Blocks execution of your code until you connect to the debug server with a Debug Adapter Protocol client. If a client is connected, the function returns immediately. While this function is waiting, it can be canceled by calling `wait_for_client.cancel()` from another thread.
+Blocks execution of your code until a client connects to this debug server. If a client is already connected, the function returns immediately. While this function is waiting, it can be canceled by calling `wait_for_client.cancel()` from another thread.
 
 ##### Usage
 
@@ -77,7 +77,7 @@ Blocks execution of your code until you connect to the debug server with a Debug
 debugpy.wait_for_client()
 ```
 
-To cancel, you wil have to run `wait_for_client.cancel()` for another thread. `cancel()` can only be called after `wait_for_client` is called at least once.
+To cancel, you will have to invoke `wait_for_client.cancel()` from another thread. `cancel()` can only be called after `wait_for_client()` is called at least once.
 
 ```py
 debugpy.wait_for_client.cancel()
@@ -85,7 +85,7 @@ debugpy.wait_for_client.cancel()
 
 ### `debug_this_thread()`
 
-Makes the debugger aware of the current thread. Must be called on any background thread that is started by means other than the usual Python APIs (i.e. the "threading" module), in order for breakpoints to work on that thread.
+Makes the debugger aware of the current thread, and start tracing it. Must be called on any background thread that is started by means other than the usual Python APIs (i.e. the "threading" module), in order for breakpoints to work on that thread.
 
 ##### Usage
 
@@ -101,7 +101,6 @@ import debugpy
 def foo(x):
     debugpy.debug_this_thread()
     print('set breakpoint here')
-
     return 0
 
 from ctypes import CFUNCTYPE, c_void_p, c_size_t, c_uint32, windll
@@ -117,7 +116,7 @@ event.wait()
 
 ### `breakpoint()`
 
-Returns immediately if _no_ DAP client is connected. If a client is connected, then it simulates a breakpoint on the next line. On Python 3.7 and above, this is the same as `builtins.breakpoint()`.
+Returns immediately if no DAP client is connected to this debug server. If a client is connected, then it simulates a breakpoint on the next line. On Python 3.7 and above, this is the same as `builtins.breakpoint()`.
 
 ##### Usage
 
@@ -141,14 +140,14 @@ foo()
 
 ### `log_to(path)`
 
-Sets a directory to write detailed `debugpy` logs. Several log files are generated, one for every process involved in the debug session.
+Sets a directory to write detailed `debugpy` logs. Several log files are generated, one for every process involved in the debug session. All log filenames start with `debugpy.`, and end with `.log`.
 
 - `path` : Path to the directory where the logs should be written. The directory must already exist.
 
 #### Usage
 
 ```py
-debugpy.log_to("~/logs")
+debugpy.log_to("/tmp/logs")
 ```
 
 ### `trace_this_thread(should_trace)`
@@ -183,3 +182,4 @@ foo()
 ### `configure()`
 
 TBD
+
