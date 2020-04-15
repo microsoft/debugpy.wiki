@@ -37,7 +37,7 @@ Follow the instructions here on how to implement a [DAP client](https://microsof
 
 ## Starting `debugpy` for Attach scenario.
 
-This assumes `debugpy` is already started using the CLI debugging or via `import debugpy` (see here). In this mode you can send and receive DAP messages over the socket. Everything else is same as the launch scenario.
+This assumes `debugpy` is already started using the CLI debugging or via `import debugpy` ([see here](https://github.com/microsoft/debugpy/wiki/API-Reference#debugging-a-simple-script)). In this mode you can send and receive DAP messages over the socket. Everything else is same as the launch scenario.
 
 ## VS Code DebugAdapterDescriptor
 
