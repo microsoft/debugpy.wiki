@@ -9,7 +9,7 @@ This is the recommended way to use the debugger. One advantage of using the CLI 
 ```
 python -m debugpy
     --listen | --connect
-    [<address>:]<port>
+    [<host>:]<port>
     [--wait-for-client]
     [--configure-<name> <value>]...
     [--log-to <path>] [--log-to-stderr]
@@ -33,9 +33,9 @@ Tells the debug server to wait for an incoming connection from the client on the
 
 Tells the debug server to connect to a client that is waiting for incoming connections at the specified address and port. The corresponding debug configuration should use `"listen"` with matching `"host"` and `"port"` entries.
 
-#### `[<address>:]<port>`
+#### `[<host>:]<port>`
 
-_Required_. Use this argument to specify the interface and port to listen on, or to connect to. The same values should be used in the debug configuration. If address is not specified, it defaults to `127.0.0.1`.
+_Required_. Use this argument to specify the interface and port to listen on, or host and port to connect to. The same values should be used in the debug configuration. Host can be either a hostname or an IP address; if not specified, it defaults to `127.0.0.1`.
 
 ##### Example 1:
 
