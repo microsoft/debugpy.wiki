@@ -7,7 +7,9 @@ This is the recommended way to use the debugger. One advantage of using the CLI 
 ## Command Line
 
 ```
-python -m debugpy --listen [<address>:]<port>
+python -m debugpy
+    --listen | --connect
+    [<address>:]<port>
     [--wait-for-client]
     [--configure-<name> <value>]...
     [--log-to <path>] [--log-to-stderr]
@@ -23,9 +25,17 @@ python -m debugpy --listen [<address>:]<port>
 | Running a module    | `python -m debugpy --listen 5678 --wait-for-client -m mymodule`                     |
 | Running code string | `python -m debugpy --listen 5678 --wait-for-client -c "import sys;print(sys.argv)"` |
 
-#### `--listen [<address>:]<port>`
+#### `--listen`
 
-_Required_. Use this argument to specify the host address and port for the debug adapter server. This is the address that you will use in your debug configuration. Default host address is `127.0.0.1`.
+Tells the debug server to wait for an incoming connection from the client on the specified interface and port. The corresponding debug configuration should use `"connect"` with matching `"host"` and `"port"` entries.
+
+#### `--connect`
+
+Tells the debug server to connect to a client that is waiting for incoming connections at the specified address and port. The corresponding debug configuration should use `"listen"` with matching `"host"` and `"port"` entries.
+
+#### `[<address>:]<port>`
+
+_Required_. Use this argument to specify the interface and port to listen on, or to connect to. The same values should be used in the debug configuration. If address is not specified, it defaults to `127.0.0.1`.
 
 ##### Example 1:
 
@@ -37,13 +47,14 @@ python -m debugpy --listen 5678 ./myscript.py
 
 To connect to the debugger from VS Code, you can use this configuration:
 
-```js
+```json5
 {
     "name": "Attach",
     "type": "python",
     "request": "attach",
-    "host": "localhost",
-    "port": 5678,
+    "connect": {
+        "port": 5678,
+    }
 }
 ```
 
@@ -59,17 +70,19 @@ python -m debugpy --listen 0.0.0.0:5678 ./myscript.py
 
 To connect to the debugger from VS Code, you can use this configuration:
 
-```js
+```json5
 {
     "name": "Attach",
     "type": "python",
     "request": "attach",
-    "host": "remote-machine-name", // replace this with remote machine name
-    "port": 5678,
+    "connect": {
+        "host": "remote-machine-name", // replace this with remote machine name
+        "port": 5678,
+    }
 }
 ```
 
-_REMARKS_: When using host value other than `127.0.0.1` or `localhost`, you will be opening a port to allow access from any machine. We recommend using SSH tunnels when working with remote. See how to use SSH with debugpy for more details.
+**WARNING**: When using host value other than `127.0.0.1` or `localhost`, you will be opening a port to allow access from any machine. We recommend using SSH tunnels when working with remote. See how to use SSH with debugpy for more details.
 
 #### `--wait-for-client`
 
@@ -83,7 +96,7 @@ python -m debugpy --listen 5678 --wait-for-client ./myscript.py
 
 ### `--log-to <path>`
 
-_Optional_. Use this switch to provide a path to an existing directory where logs will be saved.
+_Optional_. Use this switch to provide a path to an existing directory where debugger logs will be generated. Use when reporting debugpy issues.
 
 ### `--log-to-stderr`
 
@@ -95,4 +108,15 @@ Use this to attach the debugger to a process that is already running. This is us
 
 ### `--configure-<name> <value>`
 
-TBD
+Sets a debug property that must be known to the debug server before the client connects. Such properties can be used directly in "launch" configurations, because in that case the debuggee process after the configuration is passed. But for "attach" configurations, the process can run for a long time before it receives the debug configuration from an attaching client, and thus a different mechanism must be used to set the property values. 
+
+Currently, the only property like that is `"subProcess"`. If you don't want the debug server to automatically inject itself into subprocesses spawned by the process you're attaching to, specify it like so:
+```
+python -m debugpy ... --configure-subProcess false ...
+```
+This is the "attach" equivalent to the following "launch" debug configuration:
+```json5
+{
+    "subProcess": false
+}
+```
