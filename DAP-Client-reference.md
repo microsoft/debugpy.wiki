@@ -1,5 +1,10 @@
 # Notes for DAP Clients
 
+## DAP Implementation details
+
+Clients should use "Late case", ([see here](https://github.com/microsoft/vscode/issues/4902#issuecomment-368583522)) when communicating with `debugpy`.
+![](https://user-images.githubusercontent.com/1898161/36685290-34848e86-1b23-11e8-99b7-e38b68d3c9ef.png)
+
 ## Extension to DAP
 
 We added some extension to DAP to support Multi-process debugging.
