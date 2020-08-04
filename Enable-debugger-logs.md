@@ -1,5 +1,5 @@
 # Logging using debug configuration
-In a "launch" configuration *only*, you can enable debugger logs by setting `"logToFile": true` in the debug configuration in the `launch.json` for your work space. When using with the `ms-python.python` extension, the logs files will be stored in the extension root (Unix/Mac: `~/.vscode/extensions/ms-python.python-*`; Windows: `%USERPROFILE%\.vscode\extensions\ms-python.python-*`)
+In a "launch" configuration *only*, you can enable debugger logs by setting `"logToFile": true` in the debug configuration in the `launch.json` for your work space.
 ```json5
 {
     "name": "Python: Current File",
@@ -10,6 +10,11 @@ In a "launch" configuration *only*, you can enable debugger logs by setting `"lo
     "logToFile": true,
 }
 ```
+When debugpy is used with [Python extension for VSCode](https://github.com/microsoft/vscode-python) (`ms-python.python`), the logs files will be stored in the folder into which the extension is installed:
+
+- Windows: `%USERPROFILE%\.vscode\extensions\ms-python.python-*`
+
+- Unix/Mac: `~/.vscode/extensions/ms-python.python-*`
 
 # Logging using environment variables
 Set the `DEBUGPY_LOG_DIR` environment variable to enable debugger logs. Ensure that the path provided to `DEBUGPY_LOG_DIR` is a valid directory.
