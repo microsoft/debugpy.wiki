@@ -56,6 +56,7 @@ Tells the debug server to connect to a DAP client that is accepting connections 
 ```py
 debugpy.connect(5678)
 debugpy.connect(('localhost', 5678))
+```
 
 ### `listen(address)`
 
