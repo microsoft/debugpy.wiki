@@ -60,7 +60,7 @@ debugpy.connect(('localhost', 5678))
 
 ### `listen(address)`
 
-Tells the debug server to listen for incoming DAP client connections on the specified network interface and port. In Visual Studio Code, this corresponds to a `"request": "attach"` debug configuration with `"connect"`. 
+Tells the debug server to listen for incoming DAP client connections on the specified network interface and port. In Visual Studio Code, this corresponds to a `"request": "attach"` debug configuration with `"connect"`. Once the debug server is started in a process, it will handle incoming DAP client connections until that process terminates; but only one connection can be active at any given time.
 
 - `address` : address must be either a `(host, port)` tuple, as defined by the standard `socket` module for the `AF_INET` address family, or a port number by itself. If only the port is specified, host defaults to "127.0.0.1". If port is set to 0, an unused ephemeral port is picked instead.
 
