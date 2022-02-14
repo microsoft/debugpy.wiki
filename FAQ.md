@@ -8,4 +8,13 @@ Look in the Breakpoints section of the Debug pane and make sure the appropriate 
 
 <img width="301" alt="image" src="https://user-images.githubusercontent.com/2762632/153957197-21d68c3b-4055-434a-bf8e-2186b4e80d16.png">
 
- 
+ - Raised Exceptions:
+Triggers whenever any exception is raised or reraised (if `"justMyCode":true` -- which is the default -- only triggers when an exception is raised or reraised in user code).
+
+- Uncaught Exceptions:
+Triggers only when an exception would get to the entry point method of a thread (so, only if an exception would make a thread exit).
+
+- User Uncaught Exceptions:
+Triggers when a raised/reraised exception would cross the barrier from user code to library code (so, when an exception is raised or reraised it checks whether the caller is library code and the current method is in user code, if it is, then the exception is shown -- in general it's helpful if a user wants to see exceptions which are being raised in a test case and would end up being caught inside the test framework -- it can be helpful to uncover bugs in other situations too, but it may be hard to use if in your usage you do get such exceptions regularly as a part of a framework you're using).
+
+All modes are kind of independent (so, enabling one shouldn't change the behavior of the other, although `raised exceptions` with `"justMyCode":false` is kind of a superset of the others).
