@@ -2,7 +2,7 @@ If we see issues come up often that are just usage issues, we will add them here
 
 ## Using debugby in Visual Studio Code
 
-__*A handled exception is causing the debugger to break execution, or, an exception is not causing the debugger to break execution*__
+### *A handled exception is causing the debugger to break execution, or, an exception is not causing the debugger to break execution*
 
 Look in the Breakpoints section of the Debug pane and make sure the appropriate checkboxes are checked for the behavior you want:
 
@@ -19,7 +19,7 @@ Triggers when a raised/reraised exception would cross the barrier from user code
 
 All modes are kind of independent (so, enabling one shouldn't change the behavior of the other, although `raised exceptions` with `"justMyCode":false` is kind of a superset of the others).
 
-__*I don't see my whole dictionary/DataFrame in the Variable pane*__
+### *I don't see my whole dictionary/DataFrame in the Variable pane*
 
 The ability to visualize dictionaries and data frames from the debugger's local variable window and debug console is pretty limited. We recommend that you try to open the data in the data viewer. For example, you can expand your dictionary in the variable window (under the debug view), then right click on "name2" and select "View Value in Data Viewer":
 
