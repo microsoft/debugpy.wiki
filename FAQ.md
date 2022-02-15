@@ -26,3 +26,9 @@ The ability to visualize dictionaries and data frames from the debugger's local 
 ![image](https://user-images.githubusercontent.com/45497113/153959318-e6d07589-0e7b-402d-b590-70db2014ebf4.png)
 
  This way you can better inspect your data frames. 
+
+### *I can't attach to a process when using Linux*
+
+Check your [`ptrace_scope`](https://linux-audit.com/protect-ptrace-processes-kernel-yama-ptrace_scope/) setting; it could be the problem.
+
+
