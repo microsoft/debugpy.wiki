@@ -16,6 +16,8 @@ When debugpy is used with [Python extension for VSCode](https://github.com/micro
 
 - Unix/Mac: `~/.vscode/extensions/ms-python.python-*`
 
+-- Note: to open the extensions folder from VSCode it's possible to use the command: `Extensions: Open Extensions Folder`.
+
 # Logging using environment variables
 Set the `DEBUGPY_LOG_DIR` environment variable to enable debugger logs. Ensure that the path provided to `DEBUGPY_LOG_DIR` is a valid directory.
 ```sh
