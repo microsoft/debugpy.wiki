@@ -74,9 +74,15 @@ When the javascript code does this:
 const instance = await WebAssembly.instantiate(wasmModule, imports);
 ```
 
-The list of imports has to be setup like so:
+The list of imports can be setup like so:
 
 ```
+const imports = {};
+imports.wasi_snapshot_preview1 = {};
+imports.wasi_snapshot_preview1.proc_exit = function () { // do stuff };
+imports.wasi_snapshot_preview1.fd_write = function () { // do stuff };
+imports.wasi_snapshot_preview1.fd_close = function () { // do stuff };
+imports.wasi_snapshot_preview1.fd_seek = function () { // do stuff };
 ```
 
 ### Emscripten
