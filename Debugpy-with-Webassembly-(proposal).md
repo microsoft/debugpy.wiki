@@ -1,10 +1,10 @@
-This page seeks to describe WebAssembly and how Debugpy might be modified to support debugging CPython running with WebAssembly.
+This page seeks to describe WebAssembly and how Debugpy might be modified to support debugging CPython running with WebAssembly. It's in the wiki for now as it made it convenient to have a document viewable by everyone.
 
 # Table of Contents
 
+[What is WebAssembly?](#what-is-webassembly)
 
-
-# What is webassembly?
+# What is WebAssembly?
 
 WebAssembly (abbreviated Wasm) is a binary instruction format for a stack-based virtual machine. Wasm is designed as a portable compilation target for programming languages, enabling deployment on the web for client and server applications.
 
