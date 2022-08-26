@@ -52,7 +52,7 @@ Which would call the 'main' function on the wasm.
 
 ## How does the 'print' work though?
 
-When the C code is built, it has external dependencies. This is indicated in the WASM file like so:
+When the C code is built, it had dependencies on different libs. WASM externalizes these dependencies by creating an import table. Something like so:
 
 ```wasm
   (import "wasi_snapshot_preview1" "proc_exit" (func $wasi_snapshot_preview1.proc_exit (type $t4)))
@@ -67,14 +67,11 @@ This is the list of `imports` required by the simple hello world.
 - `fd_close` to finish using stdout
 - `fd_seek` to seek to the beginning of stdout
 
+## Implementing the imports 
 
-When the javascript code does this:
+During the instantiate, the javascript code has to provide this 'table' of imports.
 
-```javascript
-const instance = await WebAssembly.instantiate(wasmModule, imports);
-```
-
-The list of imports can be setup like so:
+Here's an example that gets 'Hello World' to print into the console:
 
 ```javascript
         var heapu32;
@@ -139,17 +136,20 @@ The list of imports can be setup like so:
 
 There's some interesting things to note here:
 
-- When writing using `fd_write`, the data is passed in as a pointer to memory. This is why after the wasm is loaded, the `heap` is captured from the `memory` export. 
-- The `memory` export is how the WASM exports its memory to the Javascript layer. 
 - `fd_write` needs to treat things as pointers to memory, reading one byte at a time. There is no string that's passed through, it's the raw bytes of the data written to stdout. Basically implementing the [writev](https://linux.die.net/man/2/writev) from POSIX.
+- The data in `fd_write`, are just pointers to the memory. They're not the actual buffers. Meaning just addresses (offsets) into the C program's heap.
+- The `memory` export allows the Javascript code to `read` the heap from the C code.
 
 # Do we have to rewrite all of posix every time?
 
-Thankfully the answer to this is no. 
+That depends. There are a number of tools that pregenerate the javascript `glue` code that binds the WASM to something usable in javascript:
 
-### Emscripten
-### WASI SDK
-### WASM-pack (rust specific)
+|Tool|Pros|Cons|
+|----|----|----|
+|Emscripten|stuff|stuff|
+|wasm-pack|stuff|stuff|
+|wasi sdk|stuff|stuff|
+
 # What would CPython generate/need?
 # What does Debugpy/pydevd need?
 # What does Emscripten provide?
