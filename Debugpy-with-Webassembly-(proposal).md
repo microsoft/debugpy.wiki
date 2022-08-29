@@ -12,7 +12,7 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 - [Implementing the imports](#implementing-the-imports)
 
-[Do we rewrite all of posix?](#do-we-rewrite-all-of-posix)
+[Do we have to implement all of posix?](#do-we-have-to-implement-all-of-posix)
 
 [Emscripten is the likely choice for WASM](#emscripten-is-the-likely-choice-for-wasm)
 
@@ -174,7 +174,7 @@ There's some interesting things to note here:
 - The data in `fd_write`, are just pointers to the memory. They're not the actual buffers. Meaning just addresses (offsets) into the C program's heap.
 - The `memory` export allows the Javascript code to `read` the heap from the C code.
 
-# Do we rewrite all of posix?
+# Do we have to implement all of posix?
 
 That depends. There are a number of tools that pregenerate the javascript `glue` code that binds the WASM to something usable in javascript:
 
