@@ -4,6 +4,10 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 [What is WebAssembly?](#what-is-webassembly)
 
+[How is WebAssembly code loaded into the browser?](#how-is-webassembly-code-loaded-into-the-browser)
+
+- [Webassembly.Instantiate](#webassemblyinstantiate)
+
 # What is WebAssembly?
 
 WebAssembly (abbreviated Wasm) is a binary instruction format for a stack-based virtual machine. Wasm is designed as a portable compilation target for programming languages, enabling deployment on the web for client and server applications.
@@ -140,21 +144,32 @@ There's some interesting things to note here:
 - The data in `fd_write`, are just pointers to the memory. They're not the actual buffers. Meaning just addresses (offsets) into the C program's heap.
 - The `memory` export allows the Javascript code to `read` the heap from the C code.
 
-# Do we have to rewrite all of posix every time?
+# Do we rewrite all of posix?
 
 That depends. There are a number of tools that pregenerate the javascript `glue` code that binds the WASM to something usable in javascript:
 
-|Tool|Pros|Cons|
-|----|----|----|
-|Emscripten|stuff|stuff|
-|wasm-pack|stuff|stuff|
-|wasi sdk|stuff|stuff|
+|Tool|Description|[Threads](https://man7.org/linux/man-pages/man7/pthreads.7.html)|Memory allocation|[Dynamic Linking](https://linux.die.net/man/3/dlopen)|Builtin File IO|[Sockets](https://linux.die.net/man/7/socket)|Easy to override imports|
+|----|----|----|----|----|----|----|----|
+|Emscripten|Custom compiler and linker for C/C++/Rust code that can auto generate javascript and/or html output.|:heavy_check_mark:|:heavy_check_mark:|:heavy_check_mark: <br>(sort of, broken right now)|:heavy_check_mark:|:heavy_check_mark: <br>(client only)|:x:|
+|wasm-pack|Compiler add on for Rust code that generates javascript glue code|:x:|:heavy_check_mark:|:x:|:heavy_check_mark: <br>(sort of, using custom async api)|:x:|:heavy_check_mark:|
+|wasi sdk|Custom version of clang for C/C++/Rust. Only really supports memory management. Everything else must be passed into the import table|:x:|:heavy_check_mark:|:x:|:x:|:x:|:heavy_check_mark:|
 
 # What would CPython generate/need?
+
+CPython uses sockets, threads, custom memory allocation and dynamic linking. So basically all of the features listed in the table above. As of right now, the emscripten build of CPython sort of works with sockets, dynamic linking, and threads.
+
 # What does Debugpy/pydevd need?
-# What does Emscripten provide?
-# What does WASI sdk provide?
-# Options 
+
+Could we get away with a subset just for debugpy?
+
+Not really. Debugpy requires:
+- Sockets - for connecting to the debuggee at least. The debuggee uses sockets to communicate debugger messages in/out
+- Dynamic linking - imports used by pydevd require dynamic linking
+- File IO - Debugpy needs to load imports (usually from disk)
+- Threads - debugpy handles the socket communication on worker threads.
+
+# Potential solutions
+
 Table of options
 
 ## File IO instead of sockets
