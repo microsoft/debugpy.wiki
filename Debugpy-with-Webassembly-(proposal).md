@@ -22,13 +22,13 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 [Potential Solutions](#potential-solutions)
 
+- [Custom sockets implementation](#custom-sockets-implementation)
+
 - [File IO instead of sockets](#file-io-instead-of-sockets)
   
   - [What about aio_read](#what-about-aio-read)
 
 - [Async python loop](#async-python-loop)
-
-- [Custom sockets implementation](#custom-sockets-implementation)
 
 - [Py_AddPendingCall](#py_addpendingcall)
 
@@ -202,11 +202,11 @@ This diagram shows the two ways debugpy currently runs:
 
 Connect mode:
 
-<img src="https://user-images.githubusercontent.com/19672699/187286520-8a2c2017-fb2f-457d-a410-fdaa6176f64c.png" height=100/>
+<img src="https://user-images.githubusercontent.com/19672699/187286520-8a2c2017-fb2f-457d-a410-fdaa6176f64c.png" width=500/>
 
 Listen mode:
 
-<img src="https://user-images.githubusercontent.com/19672699/187286609-aeeaed81-b042-43ee-8fde-ecaaadb30652.png" height=100/>
+<img src="https://user-images.githubusercontent.com/19672699/187286609-aeeaed81-b042-43ee-8fde-ecaaadb30652.png" width=500/>
 
 In both of these modes there has to be a socket server somewhere. Either debugpy creates one or an external source creates one. 
 
@@ -216,7 +216,7 @@ When running in the web, this presents a problem. [Websockets](https://developer
 
 Meaning this picture doesn't work:
 
-<img src="https://user-images.githubusercontent.com/19672699/187287258-a5dae8c3-cce5-44bb-8f8d-44ddfb8b569f.png" height=100/>
+<img src="https://user-images.githubusercontent.com/19672699/187287258-a5dae8c3-cce5-44bb-8f8d-44ddfb8b569f.png" width=500/>
 
 At least when using Websockets (which is the default for Emscripten when [building with socket support](https://emscripten.org/docs/porting/networking.html#emulated-posix-tcp-sockets-over-websockets)).
 
@@ -224,11 +224,32 @@ At least when using Websockets (which is the default for Emscripten when [buildi
 
 What potential alternatives are there to the need for a socket server?
 
+## Custom sockets implementation
+
+In the connect picture:
+
+<img src="https://user-images.githubusercontent.com/19672699/187290721-319e613b-598b-42a8-a311-b6fb44583c2e.png" width=500/>
+
+Pydevd is connecting through websockets back to a server sending DAP messages. What if instead of using websockets, it was just sending messages out of a webworker?
+
+<img src="https://user-images.githubusercontent.com/19672699/187291292-55a69e3b-7451-4b00-becb-7658b2181a62.png" width=500/>
+
+This would be possible by overriding the socket implementation that Emscripten generates when evaling the `python.js` file that is created for running CPython. 
+
+To do this, we can provide a [--js-library](https://emscripten.org/docs/tools_reference/emcc.html) command line when building CPython or patch the javascript generated for CPython. The patched javascript would provide new imports for the following:
+
+```wat
+  (import "wasi_snapshot_preview1" "sock_accept" (func $__imported_wasi_snapshot_preview1_sock_accept (type $t3)))
+  (import "wasi_snapshot_preview1" "sock_recv" (func $__imported_wasi_snapshot_preview1_sock_recv (type $t16)))
+  (import "wasi_snapshot_preview1" "sock_send" (func $__imported_wasi_snapshot_preview1_sock_send (type $t8)))
+  (import "wasi_snapshot_preview1" "sock_shutdown" (func $__imported_wasi_snapshot_preview1_sock_shutdown (type $t1)))
+```
+
 ## File IO instead of sockets
 
 Instead of using a socket to communicate with the DAP server, the DAP server might write to a file instead. You could imagine the debugpy code's COMM layer would be changed to instead spawn threads that just sit and read from the file. 
 
-<img src="https://user-images.githubusercontent.com/19672699/187289492-7086a54c-480b-4bae-8a30-f3520b1d9171.png" height=100/>
+<img src="https://user-images.githubusercontent.com/19672699/187289492-7086a54c-480b-4bae-8a30-f3520b1d9171.png" width=500/>
 
 The problem with this approach is that linux file IO is non blocking. Socket IO can be blocking, but file IO can't. It will ALWAYS attempt a read and return immediately. If there's no data available, it just returns zero bytes read. This might work but the IO threads would have to poll (sleep for so much time, check read, and then go back to sleep).
 
@@ -267,32 +288,6 @@ pydevd.start(customer_module)
       
 This would require changes to pydevd to separate out its message handling. Essentially this would implement ASYNC io for files. It is rather hacky and requires a bunch of changes to pydevd.
 
-
-## Custom sockets implementation
-
-In the connect picture:
-
-[copy of connect picture from debugpy above]
-
-Pydevd is connecting through websockets back to a server sending DAP messages. What if instead of using websockets, it was just sending messages out of a webworker?
-
-[connect picture with sending messages]
-
-This would be possible by overriding the socket implementation that Emscripten generates when evaling the `python.js` file that is created for running CPython. 
-
-Essentially this:
-
-[connect picture with custom socket implementation]
-
-To do this, we can provide a [--js-library](https://emscripten.org/docs/tools_reference/emcc.html) command line when building CPython or patch the javascript generated for CPython. The patched javascript would provide new imports for the following:
-
-```wat
-  (import "wasi_snapshot_preview1" "sock_accept" (func $__imported_wasi_snapshot_preview1_sock_accept (type $t3)))
-  (import "wasi_snapshot_preview1" "sock_recv" (func $__imported_wasi_snapshot_preview1_sock_recv (type $t16)))
-  (import "wasi_snapshot_preview1" "sock_send" (func $__imported_wasi_snapshot_preview1_sock_send (type $t8)))
-  (import "wasi_snapshot_preview1" "sock_shutdown" (func $__imported_wasi_snapshot_preview1_sock_shutdown (type $t1)))
-```
-
 ## Py_AddPendingCall
 
 Python has something called [Py_AddPendingCall](https://docs.python.org/3/c-api/init.html#c.Py_AddPendingCall). This is similar to the [Async loop idea](#async-python-loop), where pydevd would be modified to add pending calls that would read from a file at different intervals. 
@@ -303,9 +298,9 @@ This would require a number of changes to pydevd and has the added disadvantage 
 
 The CPython runtime could be [hosted](https://docs.python.org/3/extending/embedding.html#very-high-level-embedding) in another C application with this C application itself being built with emscripten. 
 
-[picture of C app including CPython]
+![image](https://user-images.githubusercontent.com/19672699/187293610-2bf3fd02-7c78-469e-94cc-b1aae34230b2.png)
 
 This would work by providing an alternate module for pydevd to use for communication. This module (implemented in the custom C code) would use custom imports in the javascript to send messages. 
 
-Essentially this is the same thing as the [custom socket]() implementation but instead of monkey patching CPython's python.js file, CPython is given a new 'socket' implementation.
+Essentially this is the same thing as the [custom socket](#custom-sockets-implementation) implementation but instead of monkey patching CPython's python.js file, CPython is given a new 'socket' implementation. This might be necessary if it proves too unstable to patch CPython's javascript.
 
