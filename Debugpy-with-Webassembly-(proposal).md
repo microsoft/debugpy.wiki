@@ -200,7 +200,7 @@ So basically everything that full CPython needs.
 
 # Debugpy and how it connects
 
-This diagram shows the two ways debugpy currently runs:
+This diagram shows the two ways debugpy currently connects to VS code:
 
 Connect mode:
 
