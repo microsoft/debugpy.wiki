@@ -18,7 +18,7 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 [What does Debugpy/pydevd need?](#what-does-debugpypydevd-need)
 
-[WebSockets and why they aren't enough](https://github.com/microsoft/debugpy/wiki/Debugpy-with-Webassembly-(proposal)#websockets-and-why-they-arent-enough)
+[Debugpy and how it connects](#debugpy-and-how-it-connects)
 
 [Potential Solutions](#potential-solutions)
 
@@ -198,7 +198,7 @@ Debugpy requires:
 
 So basically everything that full CPython needs.
 
-# Websockets and why they aren't enough
+# Debugpy and how it connects
 
 This diagram shows the two ways debugpy currently runs:
 
@@ -210,7 +210,7 @@ Listen mode:
 
 <img src="https://user-images.githubusercontent.com/19672699/187286609-aeeaed81-b042-43ee-8fde-ecaaadb30652.png" width=500/>
 
-In both of these modes there has to be a socket server somewhere. Either debugpy creates one or an external source creates one. 
+In both of these modes there has to be a socket **server** somewhere. Either debugpy creates one or an external source creates one. 
 
 ## Websockets are client only
 
