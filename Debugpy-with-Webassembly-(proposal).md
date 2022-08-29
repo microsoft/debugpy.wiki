@@ -67,7 +67,7 @@ When the C code is built, it had dependencies on different libs. WASM externaliz
   (import "wasi_snapshot_preview1" "fd_seek" (func $wasi_snapshot_preview1.fd_seek (type $t12)))
 ```
 
-This is the list of `imports` required by the simple hello world. These `imports' are what `print` uses to actually print to stdout.
+This is the list of `imports` required by the simple hello world. These `imports` are what `print` uses to actually print to stdout.
 
 - `proc_exit` to be called for cleanup
 - `fd_write` to write to stdout
