@@ -18,7 +18,22 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 [What does Debugpy/pydevd need?](#what-does-debugpypydevd-need)
 
-[Will Debugpy just work (with the current CPython build)?](#will-debugpy-just-work)
+[WebSockets and why they aren't enough](https://github.com/microsoft/debugpy/wiki/Debugpy-with-Webassembly-(proposal)#websockets-and-why-they-arent-enough)
+
+[Potential Solutions](#potential-solutions)
+
+- [File IO instead of sockets](#file-io-instead-of-sockets)
+  
+  - [What about aio_read](#what-about-aio-read)
+
+- [Async python loop](#async-python-loop)
+
+- [Custom sockets implementation](#custom-sockets-implementation)
+
+- [Py_AddPendingCall](#py_addpendingcall)
+
+- [C Wrapper around python with custom imports/exports](#c-wrapper-around-python-with-custom-importsexports)
+
 
 # What is WebAssembly?
 
@@ -202,6 +217,8 @@ Instead of using a socket to communicate with the DAP server, the DAP server mig
 [picture of reading from file instead]
 
 The problem with this approach is that linux file io is non blocking. Socket io can be blocking, but file IO can't. It will ALWAYS attempt a read and return immediately. If there's no data available, it just returns zero bytes read. This might work but the IO threads would have to poll (sleep for so much time, check read, and then go back to sleep).
+
+[picture of reading from file and sleeping]
 
 ### What about aio_read?
 
