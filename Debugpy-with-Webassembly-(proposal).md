@@ -10,6 +10,16 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 - [How does the `print` work?](#how-does-the-print-work)
 
+- [Implementing the imports](#implementing-the-imports)
+
+[Do we rewrite all of posix?](#do-we-rewrite-all-of-posix)
+
+[What would CPython need for imports?](#what-would-cpython-need-for-imports)
+
+[What does Debugpy/pydevd need?](#what-does-debugpypydevd-need)
+
+[Will Debugpy just work (with the current CPython build)?](#will-debugpy-just-work)
+
 # What is WebAssembly?
 
 WebAssembly (abbreviated Wasm) is a binary instruction format for a stack-based virtual machine. Wasm is designed as a portable compilation target for programming languages, enabling deployment on the web for client and server applications.
@@ -157,33 +167,33 @@ That depends. There are a number of tools that pregenerate the javascript `glue`
 |wasm-pack|Compiler add on for Rust code that generates javascript glue code|:x:|:heavy_check_mark:|:x:|:heavy_check_mark: <br>(sort of, using custom async api)|:x:|:heavy_check_mark:|
 |wasi sdk|Custom version of clang for C/C++/Rust. Only really supports memory management. Everything else must be passed into the import table|:x:|:heavy_check_mark:|:x:|:x:|:x:|:heavy_check_mark:|
 
-# What would CPython generate/need?
+# What would CPython need for imports?
 
-CPython uses sockets, threads, custom memory allocation and dynamic linking. So basically all of the features listed in the table above. As of [right now](https://pythondev.readthedocs.io/wasm.html), the emscripten build of CPython sort of works with sockets, dynamic linking, and threads.
+CPython uses sockets, threads, custom memory allocation and dynamic linking. So basically all of the features listed in the table above. As of [right now](https://pythondev.readthedocs.io/wasm.html), the emscripten build of CPython [sort of works](https://github.com/python/cpython/issues/96254#issuecomment-1230718020) with sockets, dynamic linking, and threads.
 
 # What does Debugpy/pydevd need?
 
-Could we get away with a subset just for debugpy?
-
-Not really. Debugpy requires:
+Debugpy requires:
 - Sockets - for connecting to the debuggee at least. The debuggee uses sockets to communicate debugger messages in/out
 - Dynamic linking - imports used by pydevd require dynamic linking
 - File IO - Debugpy needs to load imports (usually from disk)
 - Threads - debugpy handles the socket communication on worker threads.
 
-# Will debugpy just work?
+So basically everything that full CPython needs.
 
-This diagram shows the two ways debugpy currently works:
+# Websockets and why they aren't enough
+
+This diagram shows the two ways debugpy currently runs:
 
 Connect mode:
 
 Listen mode:
 
-The major problem for both of these solutions is that there needs to be a server socket somewhere. Either debugpy creates one or an external source creates one. When running in the web, this would [require an external server](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API). Meaning the current emscripten build of CPython cannot work here because it cannot create a socket server.
+In both of these modes there has to be a socket server somewhere. Either debugpy creates one or an external source creates one. When running in the web, this would [require an external server](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API). Meaning the current emscripten build of CPython cannot work here because it cannot create a socket server.
 
 # Potential solutions
 
-What potential alternatives are there to the need for a server?
+What potential alternatives are there to the need for a socket server?
 
 ## File IO instead of sockets
 
