@@ -202,9 +202,23 @@ This diagram shows the two ways debugpy currently runs:
 
 Connect mode:
 
+<img src="https://user-images.githubusercontent.com/19672699/187286520-8a2c2017-fb2f-457d-a410-fdaa6176f64c.png" height=100/>
+
 Listen mode:
 
-In both of these modes there has to be a socket server somewhere. Either debugpy creates one or an external source creates one. When running in the web, this would [require an external server](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API). Meaning the current emscripten build of CPython cannot work here because it cannot create a socket server.
+<img src="https://user-images.githubusercontent.com/19672699/187286609-aeeaed81-b042-43ee-8fde-ecaaadb30652.png" height=100/>
+
+In both of these modes there has to be a socket server somewhere. Either debugpy creates one or an external source creates one. 
+
+## Websockets are client only
+
+When running in the web, this presents a problem. [Websockets](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) are client only.
+
+Meaning this picture doesn't work:
+
+<img src="https://user-images.githubusercontent.com/19672699/187287258-a5dae8c3-cce5-44bb-8f8d-44ddfb8b569f.png" height=100/>
+
+At least when using Websockets (which is the default for Emscripten when [building with socket support](https://emscripten.org/docs/porting/networking.html#emulated-posix-tcp-sockets-over-websockets)).
 
 # Potential solutions
 
@@ -214,11 +228,9 @@ What potential alternatives are there to the need for a socket server?
 
 Instead of using a socket to communicate with the DAP server, the DAP server might write to a file instead. You could imagine the debugpy code's COMM layer would be changed to instead spawn threads that just sit and read from the file. 
 
-[picture of reading from file instead]
+<img src="https://user-images.githubusercontent.com/19672699/187289492-7086a54c-480b-4bae-8a30-f3520b1d9171.png" height=100/>
 
-The problem with this approach is that linux file io is non blocking. Socket io can be blocking, but file IO can't. It will ALWAYS attempt a read and return immediately. If there's no data available, it just returns zero bytes read. This might work but the IO threads would have to poll (sleep for so much time, check read, and then go back to sleep).
-
-[picture of reading from file and sleeping]
+The problem with this approach is that linux file IO is non blocking. Socket IO can be blocking, but file IO can't. It will ALWAYS attempt a read and return immediately. If there's no data available, it just returns zero bytes read. This might work but the IO threads would have to poll (sleep for so much time, check read, and then go back to sleep).
 
 ### What about aio_read?
 
@@ -296,3 +308,4 @@ The CPython runtime could be [hosted](https://docs.python.org/3/extending/embedd
 This would work by providing an alternate module for pydevd to use for communication. This module (implemented in the custom C code) would use custom imports in the javascript to send messages. 
 
 Essentially this is the same thing as the [custom socket]() implementation but instead of monkey patching CPython's python.js file, CPython is given a new 'socket' implementation.
+
