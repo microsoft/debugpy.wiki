@@ -286,7 +286,7 @@ polling_thread.start()
 pydevd.start(customer_module)
 ```
       
-This would require changes to pydevd to separate out its message handling. Essentially this would implement ASYNC io for files. It is rather hacky and requires a bunch of changes to pydevd.
+This would require changes to pydevd to separate out its message handling. Essentially this would implement ASYNC io for files. It is rather hacky and requires a bunch of changes to pydevd. The other problem is that asyncio is currently crashing in the Emscripten build of CPython (bug in the socket implementation)
 
 ## Py_AddPendingCall
 
