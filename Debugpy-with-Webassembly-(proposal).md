@@ -302,5 +302,5 @@ The CPython runtime could be [hosted](https://docs.python.org/3/extending/embedd
 
 This would work by providing an alternate module for pydevd to use for communication. This module (implemented in the custom C code) would use custom imports in the javascript to send messages. 
 
-Essentially this is the same thing as the [custom socket](#custom-sockets-implementation) implementation but instead of monkey patching CPython's python.js file, CPython is given a new 'socket' implementation. This might be necessary if it proves too unstable to patch CPython's javascript.
+Essentially this is the same thing as the [custom socket](#custom-sockets-implementation) implementation but instead of monkey patching CPython's python.js file, pydevd is given a new 'socket' implementation. This might be necessary if it proves too unstable to patch CPython's javascript.
 
