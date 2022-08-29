@@ -8,6 +8,8 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 - [Webassembly.Instantiate](#webassemblyinstantiate)
 
+- [How does the `print` work?](#how-does-the-print-work)
+
 # What is WebAssembly?
 
 WebAssembly (abbreviated Wasm) is a binary instruction format for a stack-based virtual machine. Wasm is designed as a portable compilation target for programming languages, enabling deployment on the web for client and server applications.
@@ -54,7 +56,7 @@ instance.export.main();
 
 Which would call the 'main' function on the wasm.
 
-## How does the 'print' work though?
+## How does the 'print' work?
 
 When the C code is built, it had dependencies on different libs. WASM externalizes these dependencies by creating an import table. Something like so:
 
@@ -65,7 +67,8 @@ When the C code is built, it had dependencies on different libs. WASM externaliz
   (import "wasi_snapshot_preview1" "fd_seek" (func $wasi_snapshot_preview1.fd_seek (type $t12)))
 ```
 
-This is the list of `imports` required by the simple hello world. 
+This is the list of `imports` required by the simple hello world. These `imports' are what `print` uses to actually print to stdout.
+
 - `proc_exit` to be called for cleanup
 - `fd_write` to write to stdout
 - `fd_close` to finish using stdout
@@ -150,13 +153,13 @@ That depends. There are a number of tools that pregenerate the javascript `glue`
 
 |Tool|Description|[Threads](https://man7.org/linux/man-pages/man7/pthreads.7.html)|Memory allocation|[Dynamic Linking](https://linux.die.net/man/3/dlopen)|Builtin File IO|[Sockets](https://linux.die.net/man/7/socket)|Easy to override imports|
 |----|----|----|----|----|----|----|----|
-|Emscripten|Custom compiler and linker for C/C++/Rust code that can auto generate javascript and/or html output.|:heavy_check_mark:|:heavy_check_mark:|:heavy_check_mark: <br>(sort of, broken right now)|:heavy_check_mark:|:heavy_check_mark: <br>(client only)|:x:|
+|Emscripten|Custom compiler and linker for C/C++/Rust code that can auto generate javascript and/or html output. Most widely used WASM build/packager|:heavy_check_mark:|:heavy_check_mark:|:heavy_check_mark: <br>(sort of, broken right now)|:heavy_check_mark:|:heavy_check_mark: <br>(client only)|:x:|
 |wasm-pack|Compiler add on for Rust code that generates javascript glue code|:x:|:heavy_check_mark:|:x:|:heavy_check_mark: <br>(sort of, using custom async api)|:x:|:heavy_check_mark:|
 |wasi sdk|Custom version of clang for C/C++/Rust. Only really supports memory management. Everything else must be passed into the import table|:x:|:heavy_check_mark:|:x:|:x:|:x:|:heavy_check_mark:|
 
 # What would CPython generate/need?
 
-CPython uses sockets, threads, custom memory allocation and dynamic linking. So basically all of the features listed in the table above. As of right now, the emscripten build of CPython sort of works with sockets, dynamic linking, and threads.
+CPython uses sockets, threads, custom memory allocation and dynamic linking. So basically all of the features listed in the table above. As of [right now](https://pythondev.readthedocs.io/wasm.html), the emscripten build of CPython sort of works with sockets, dynamic linking, and threads.
 
 # What does Debugpy/pydevd need?
 
@@ -168,12 +171,33 @@ Not really. Debugpy requires:
 - File IO - Debugpy needs to load imports (usually from disk)
 - Threads - debugpy handles the socket communication on worker threads.
 
+# Will debugpy just work?
+
+This diagram shows the two ways debugpy currently works:
+
+Connect mode:
+
+Listen mode:
+
+The major problem for both of these solutions is that there needs to be a server socket somewhere. Either debugpy creates one or an external source creates one. When running in the web, this would [require an external server](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API). Meaning the current emscripten build of CPython cannot work here because it cannot create a socket server.
+
 # Potential solutions
 
-Table of options
+What potential alternatives are there to the need for a server?
 
 ## File IO instead of sockets
+
+Instead of using a socket to communicate with the DAP server, the DAP server might write to a file instead. You could imagine the debugpy code's COMM layer would be changed to instead spawn threads that just sit and read from the file. 
+
+[picture of reading from file instead]
+
+The problem with this approach is that linux file io is non blocking. Socket io can be blocking, but file IO can't. It will ALWAYS attempt a read and return immediately. If there's no data available, it just returns zero bytes read. This might work but the IO threads would have to poll (sleep for so much time, check read, and then go back to sleep).
+
+aio?
+
 ## Async python loop
+
+Instead of using a socket to communicate with the DAP server, the DAP server might write to a file and a python async event loop could be used to read from the file on a timer. 
 ## Custom sockets implementation
-## Javascript DAP with Py_AddPendingCall
+## Py_AddPendingCall
 ## C wrapper around python with custom imports/exports
