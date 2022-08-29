@@ -14,7 +14,7 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 [Do we rewrite all of posix?](#do-we-rewrite-all-of-posix)
 
-[What would CPython need for imports?](#what-would-cpython-need-for-imports)
+[Emscripten is the likely choice for WASM](#emscripten-is-the-likely-choice-for-wasm)
 
 [What does Debugpy/pydevd need?](#what-does-debugpypydevd-need)
 
@@ -178,13 +178,15 @@ That depends. There are a number of tools that pregenerate the javascript `glue`
 
 |Tool|Description|[Threads](https://man7.org/linux/man-pages/man7/pthreads.7.html)|Memory allocation|[Dynamic Linking](https://linux.die.net/man/3/dlopen)|Builtin File IO|[Sockets](https://linux.die.net/man/7/socket)|Easy to override imports|
 |----|----|----|----|----|----|----|----|
-|Emscripten|Custom compiler and linker for C/C++/Rust code that can auto generate javascript and/or html output. Most widely used WASM build/packager|:heavy_check_mark:|:heavy_check_mark:|:heavy_check_mark: <br>(sort of, broken right now)|:heavy_check_mark:|:heavy_check_mark: <br>(client only)|:x:|
-|wasm-pack|Compiler add on for Rust code that generates javascript glue code|:x:|:heavy_check_mark:|:x:|:heavy_check_mark: <br>(sort of, using custom async api)|:x:|:heavy_check_mark:|
-|wasi sdk|Custom version of clang for C/C++/Rust. Only really supports memory management. Everything else must be passed into the import table|:x:|:heavy_check_mark:|:x:|:x:|:x:|:heavy_check_mark:|
+|[Emscripten](https://emscripten.org/index.html)|Custom compiler and linker for C/C++/Rust code that can auto generate javascript and/or html output. Most widely used WASM build/packager|:heavy_check_mark:|:heavy_check_mark:|:heavy_check_mark: <br>(sort of, broken right now)|:heavy_check_mark:|:heavy_check_mark: <br>(client only)|:x:|
+|[wasm-pack](https://rustwasm.github.io/wasm-pack/)|Compiler add on for Rust code that generates javascript glue code|:x:|:heavy_check_mark:|:x:|:heavy_check_mark: <br>(sort of, using custom async api)|:x:|:heavy_check_mark:|
+|[wasi sdk](https://github.com/WebAssembly/wasi-sdk)|Custom version of clang for C/C++/Rust. Only really supports memory management. Everything else must be passed into the import table|:x:|:heavy_check_mark:|:x:|:x:|:x:|:heavy_check_mark:|
 
-# What would CPython need for imports?
+# Emscripten is the likely choice for WASM
 
 CPython uses sockets, threads, custom memory allocation and dynamic linking. So basically all of the features listed in the table above. As of [right now](https://pythondev.readthedocs.io/wasm.html), the emscripten build of CPython [sort of works](https://github.com/python/cpython/issues/96254#issuecomment-1230718020) with sockets, dynamic linking, and threads.
+
+The [WASI sdk](https://github.com/WebAssembly/wasi-sdk) is easier to override things (like file io) and the VS code team has been using the WASI sdk as the [basis](https://github.com/microsoft/vscode-wasm/blob/2ab9f037b680a1a4efd8c2022c30b7716ad04fa6/wasm-wasi/src/common/wasi.ts#L61) for providing a file system. However the WASI sdk does not support threads, networking, or a lot of the bits needed to get CPython running.
 
 # What does Debugpy/pydevd need?
 
