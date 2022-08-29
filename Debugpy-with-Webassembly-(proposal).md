@@ -20,6 +20,8 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 [Debugpy and how it connects](#debugpy-and-how-it-connects)
 
+- [Websockets are client only](#websockets-are-client-only)
+
 [Potential Solutions](#potential-solutions)
 
 - [Custom sockets implementation](#custom-sockets-implementation)
