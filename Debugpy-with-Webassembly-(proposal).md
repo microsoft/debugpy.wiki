@@ -200,6 +200,72 @@ Linux supports async io on files with the [aio_read](https://linux.die.net/man/3
 ## Async python loop
 
 Instead of using a socket to communicate with the DAP server, the DAP server might write to a file and a python async event loop could be used to read from the file on a timer. 
+
+Something like so:
+
+```python
+import asyncio
+import pydevd
+import threading
+import customer_module
+
+async def polling_loop(loop, file)
+   with open(file) as f:
+      while (True):
+         yield from asyncio.sleep(1, loop=loop)
+         msg = readlines()
+         pydevd.handlemsg(msg)
+
+def thread_handler(file):
+   loop = asyncio.new_event_loop()
+   polling_loop(loop, file)
+
+polling_thread = threading.Thread(target = thread_handler, args)
+polling_thread.start()
+
+pydevd.start(customer_module)
+```
+      
+This would require changes to pydevd to separate out its message handling. Essentially this would implement ASYNC io for files. It is rather hacky and requires a bunch of changes to pydevd.
+
+
 ## Custom sockets implementation
+
+In the connect picture:
+
+[copy of connect picture from debugpy above]
+
+Pydevd is connecting through websockets back to a server sending DAP messages. What if instead of using websockets, it was just sending messages out of a webworker?
+
+[connect picture with sending messages]
+
+This would be possible by overriding the socket implementation that Emscripten generates when evaling the `python.js` file that is created for running CPython. 
+
+Essentially this:
+
+[connect picture with custom socket implementation]
+
+To do this, we can provide a [--js-library](https://emscripten.org/docs/tools_reference/emcc.html) command line when building CPython or patch the javascript generated for CPython. The patched javascript would provide new imports for the following:
+
+```wat
+  (import "wasi_snapshot_preview1" "sock_accept" (func $__imported_wasi_snapshot_preview1_sock_accept (type $t3)))
+  (import "wasi_snapshot_preview1" "sock_recv" (func $__imported_wasi_snapshot_preview1_sock_recv (type $t16)))
+  (import "wasi_snapshot_preview1" "sock_send" (func $__imported_wasi_snapshot_preview1_sock_send (type $t8)))
+  (import "wasi_snapshot_preview1" "sock_shutdown" (func $__imported_wasi_snapshot_preview1_sock_shutdown (type $t1)))
+```
+
 ## Py_AddPendingCall
+
+Python has something called [Py_AddPendingCall](https://docs.python.org/3/c-api/init.html#c.Py_AddPendingCall). This is similar to the [Async loop idea](#async-python-loop), where pydevd would be modified to add pending calls that would read from a file at different intervals. 
+
+This would require a number of changes to pydevd and has the added disadvantage of not being multithreaded. Meaning this solution might timeout trying to respond to VS code's DAP requests.
+
 ## C wrapper around python with custom imports/exports
+
+The CPython runtime could be [hosted](https://docs.python.org/3/extending/embedding.html#very-high-level-embedding) in another C application with this C application itself being built with emscripten. 
+
+[picture of C app including CPython]
+
+This would work by providing an alternate module for pydevd to use for communication. This module (implemented in the custom C code) would use custom imports in the javascript to send messages. 
+
+Essentially this is the same thing as the [custom socket]() implementation but instead of monkey patching CPython's python.js file, CPython is given a new 'socket' implementation.
