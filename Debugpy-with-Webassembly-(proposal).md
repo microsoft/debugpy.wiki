@@ -36,6 +36,8 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 - [C Wrapper around python with custom imports/exports](#c-wrapper-around-python-with-custom-importsexports)
 
+- [C Dll called by pydevd for comm](#c-dll-called-by-pydevd-for-comm)
+
 
 # What is WebAssembly?
 
@@ -308,3 +310,13 @@ This would work by providing an alternate module for pydevd to use for communica
 
 Essentially this is the same thing as the [custom socket](#custom-sockets-implementation) implementation but instead of monkey patching CPython's python.js file, pydevd is given a new 'socket' implementation. This might be necessary if it proves too unstable to patch CPython's javascript.
 
+## C 'DLL' called by pydevd for comm
+
+CPython supports [loading dynamic code modules](https://docs.python.org/3/library/ctypes.html) to be called by python code. This could be utilized to load a WASM module that implements functions to send and receive messages:
+
+![image](https://user-images.githubusercontent.com/19672699/187493736-f6615184-29f1-4843-b587-3d88c49631a6.png)
+
+
+This works using [dynamic linking](https://emscripten.org/docs/compiling/Dynamic-Linking.html) in Emscripten. The difficult part here is that "C" module would need custom imports. If CPython is the main module, the imports from the "C" module have to be included in the linking step for the CPython.js file or it will fail to load. 
+
+This means shipping a custom CPython.js file that includes these imports. 
