@@ -312,6 +312,8 @@ Essentially this is the same thing as the [custom socket](#custom-sockets-implem
 
 ## C 'DLL' called by pydevd for comm
 
+(Thanks @int19h for the idea)
+
 CPython supports [loading dynamic code modules](https://docs.python.org/3/library/ctypes.html) to be called by python code. This could be utilized to load a WASM module that implements functions to send and receive messages:
 
 ![image](https://user-images.githubusercontent.com/19672699/187493736-f6615184-29f1-4843-b587-3d88c49631a6.png)
