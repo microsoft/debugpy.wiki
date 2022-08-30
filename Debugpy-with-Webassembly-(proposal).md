@@ -320,3 +320,5 @@ CPython supports [loading dynamic code modules](https://docs.python.org/3/librar
 This works using [dynamic linking](https://emscripten.org/docs/compiling/Dynamic-Linking.html) in Emscripten. The difficult part here is that "C" module would need custom imports. If CPython is the main module, the imports from the "C" module have to be included in the linking step for the CPython.js file or it will fail to load. 
 
 This means shipping a custom CPython.js file that includes these imports. 
+
+There's also the caveat that dynamic linking and pthreads support is [broken right now](https://emscripten.org/docs/compiling/Dynamic-Linking.html#pthreads-support) (crashes) in Emscripten.
