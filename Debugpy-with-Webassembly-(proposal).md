@@ -196,11 +196,11 @@ The [WASI sdk](https://github.com/WebAssembly/wasi-sdk) is easier to override th
 
 Debugpy requires:
 - Sockets - for connecting to the debuggee at least. The debuggee uses sockets to communicate debugger messages in/out
-- Dynamic linking - imports used by pydevd require dynamic linking. This could be removed as it's not necessary.
-- File IO - Debugpy needs to load imports (usually from disk). This could also be removed with a custom importer, but if we're implementing File IO for the VS code workspace, it would simpler to just load from disk.
+- Dynamic linking - imports used by pydevd require dynamic linking. This could be removed though. Dynamic modules used are for attach to PID and speeding up tracing. 
+- File IO - Debugpy needs to load imports (usually from disk). This could also be removed with a custom importer. However, if we're implementing File IO for the VS code workspace, it would simpler to just load from disk.
 - Threads - debugpy handles the socket communication on worker threads.
 
-So basically everything that full CPython needs.
+This means we could potentially use the CPython [thread enabled build for Emscripten](https://github.com/python/cpython/blob/0f733fffe8f4caaac3ce1b5306af86b42fb0c7fa/Tools/wasm/wasm_build.py#L639) and not worry about the dynamic linking problems with pthreads.
 
 # Debugpy and how it connects
 
