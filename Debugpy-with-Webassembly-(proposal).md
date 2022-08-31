@@ -364,3 +364,5 @@ Something like so:
 This would require changes to CPython itself as it would be providing the `invoke` module when running in WASM.
 
 Loaders of the CPython.js would then provide the 'invoke' import. For Debugpy/pydevd, we'd know that Pydevd was using it to send messages.
+
+This wouldn't work for listening to messages though. It would just be a way to execute a method in javascript. 
