@@ -249,6 +249,18 @@ To do this, we can provide a [--js-library](https://emscripten.org/docs/tools_re
   (import "wasi_snapshot_preview1" "sock_shutdown" (func $__imported_wasi_snapshot_preview1_sock_shutdown (type $t1)))
 ```
 
+### More details
+
+The full blown picture of this solution looks more like so:
+
+Where:
+- VS code extension implements a [DebugAdapterInlineImplementation](https://github.com/microsoft/vscode/blob/47e556e91b4c9fb8e4f8d260ae7d7fc46d1029ca/src/vscode-dts/vscode.d.ts#L14485)
+- The `DebugAdapterInlineImplementation` registers the `server` side of a [sync-api](https://www.npmjs.com/package/@vscode/sync-api-common).
+- The `DebugAdapterInlineImplementation` starts the debugger by creating a webworker with the `CPython.js` and passing it the command line for debugpy
+- Debugpy is on disk next to the `CPython.js` lib files so it can be found
+- The `CPython.js` is patched to send socket requests back over the [sync-api](https://www.npmjs.com/package/@vscode/sync-api-common).
+- The `DebugAdapterInlineImplementation` translates those socket requests into DAP messages
+
 # Other potential solutions
 
 If custom sockets proves to be too complicated, what else might we do?
