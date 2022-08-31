@@ -40,6 +40,8 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 - [C Dll called by pydevd for comm](#c-dll-called-by-pydevd-for-comm)
 
+- [Custom import to invoke just for the web](#custom-import-to-invoke-just-for-the-web)
+
 
 # What is WebAssembly?
 
@@ -253,8 +255,10 @@ To do this, we can provide a [--js-library](https://emscripten.org/docs/tools_re
 
 The full blown picture of this solution looks more like so:
 
+![image](https://user-images.githubusercontent.com/19672699/187796255-689ce553-311d-4325-b6b9-d2fb3e85c5c2.png)
+
 Where:
-- VS code extension implements a [DebugAdapterInlineImplementation](https://github.com/microsoft/vscode/blob/47e556e91b4c9fb8e4f8d260ae7d7fc46d1029ca/src/vscode-dts/vscode.d.ts#L14485)
+- Debugger extension implements a [DebugAdapterInlineImplementation](https://github.com/microsoft/vscode/blob/47e556e91b4c9fb8e4f8d260ae7d7fc46d1029ca/src/vscode-dts/vscode.d.ts#L14485)
 - The `DebugAdapterInlineImplementation` registers the `server` side of a [sync-api](https://www.npmjs.com/package/@vscode/sync-api-common).
 - The `DebugAdapterInlineImplementation` starts the debugger by creating a webworker with the `CPython.js` and passing it the command line for debugpy
 - Debugpy is on disk next to the `CPython.js` lib files so it can be found
@@ -346,3 +350,15 @@ This works using [dynamic linking](https://emscripten.org/docs/compiling/Dynamic
 This means shipping a custom CPython.js file that includes these imports. 
 
 There's also the caveat that dynamic linking and pthreads support is [broken right now](https://emscripten.org/docs/compiling/Dynamic-Linking.html#pthreads-support) (crashes) in Emscripten.
+
+## Custom import to 'invoke' just for the web
+
+(Thanks @int19h for the idea)
+
+Instead of providing a custom C dll loaded at runtime, the CPython code itself (when built for WASM) could create a dynamic invoke method that could be pulled into a python module. 
+
+Something like so:
+
+![image](https://user-images.githubusercontent.com/19672699/187795746-51a2931e-ce41-41f4-b48c-9889b59b8af7.png)
+
+This would require changes to CPython itself as it would be providing the `invoke` module when running in WASM.
