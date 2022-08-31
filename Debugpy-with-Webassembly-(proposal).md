@@ -362,3 +362,5 @@ Something like so:
 ![image](https://user-images.githubusercontent.com/19672699/187795746-51a2931e-ce41-41f4-b48c-9889b59b8af7.png)
 
 This would require changes to CPython itself as it would be providing the `invoke` module when running in WASM.
+
+Loaders of the CPython.js would then provide the 'invoke' import. For Debugpy/pydevd, we'd know that Pydevd was using it to send messages.
