@@ -22,13 +22,15 @@ This page seeks to describe WebAssembly and how Debugpy might be modified to sup
 
 - [Websockets are client only](#websockets-are-client-only)
 
-[Potential Solutions](#potential-solutions)
+[Solution: Implementing our own sockets](#solution-implementing-our-own-sockets)
 
-- [Custom sockets implementation](#custom-sockets-implementation)
+[Other potential solutions](#other-potential-solutions)
 
 - [File IO instead of sockets](#file-io-instead-of-sockets)
   
-  - [What about aio_read](#what-about-aio-read)
+  - [What about aio_read?](#what-about-aio-read)
+
+  - [What about Atomics.wait?](#what-about-atomicswait)
 
 - [Async python loop](#async-python-loop)
 
@@ -226,11 +228,7 @@ Meaning this picture doesn't work:
 
 At least when using Websockets (which is the default for Emscripten when [building with socket support](https://emscripten.org/docs/porting/networking.html#emulated-posix-tcp-sockets-over-websockets)).
 
-# Potential solutions
-
-What potential alternatives are there to the need for a socket server?
-
-## Custom sockets implementation
+# Solution: Implementing our own sockets
 
 In the connect picture:
 
@@ -251,6 +249,10 @@ To do this, we can provide a [--js-library](https://emscripten.org/docs/tools_re
   (import "wasi_snapshot_preview1" "sock_shutdown" (func $__imported_wasi_snapshot_preview1_sock_shutdown (type $t1)))
 ```
 
+# Other potential solutions
+
+If custom sockets proves to be too complicated, what else might we do?
+
 ## File IO instead of sockets
 
 Instead of using a socket to communicate with the DAP server, the DAP server might write to a file instead. You could imagine the debugpy code's COMM layer would be changed to instead spawn threads that just sit and read from the file. 
@@ -262,6 +264,12 @@ The problem with this approach is that linux file IO is non blocking. Socket IO 
 ### What about aio_read?
 
 Linux supports async io on files with the [aio_read](https://linux.die.net/man/3/aio_read) API. Unfortunately this isn't supported in Emscripten or the WASI sdk yet.
+
+### What about Atomics.wait?
+
+Instead of chewing up a core with a sleep/read cycle in python, we might implement a custom import for pydevd that uses [Atomics.wait](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/wait).
+
+The downside to this option is we end up with having to implement the [C Wrapper around CPython](#c-wrapper-around-python-with-custom-importsexports) so we can import a custom module into Pydevd.
 
 ## Async python loop
 
@@ -299,6 +307,8 @@ This would require changes to pydevd to separate out its message handling. Essen
 Python has something called [Py_AddPendingCall](https://docs.python.org/3/c-api/init.html#c.Py_AddPendingCall). This is similar to the [Async loop idea](#async-python-loop), where pydevd would be modified to add pending calls that would read from a file at different intervals. 
 
 This would require a number of changes to pydevd and has the added disadvantage of not being multithreaded. Meaning this solution might timeout trying to respond to VS code's DAP requests.
+
+This solution does have the added benefit of not needing threads, so if we go down the [WASI sdk](https://github.com/WebAssembly/wasi-sdk) path instead of using Emscripten, we could use this solution.
 
 ## C wrapper around python with custom imports/exports
 
