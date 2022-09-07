@@ -51,6 +51,8 @@ WebAssembly (abbreviated Wasm) is a binary instruction format for a stack-based 
 
 source: https://megaease.com/blog/2021/09/17/extend-backend-application-with-webassembly/
 
+(Note: for Python, there are no plans to compile Python code to WebAssembly; instead, the CPython interpreter is compiled to WebAssembly).
+
 # How is webassembly code loaded into the browser?
 
 How does this code:
