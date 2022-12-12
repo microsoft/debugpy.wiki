@@ -31,4 +31,7 @@ The ability to visualize dictionaries and data frames from the debugger's local 
 
 Check your [`ptrace_scope`](https://linux-audit.com/protect-ptrace-processes-kernel-yama-ptrace_scope/) setting; it could be the problem.
 
+### *I need to set paths dynamically after execution starts*
+
+See https://github.com/microsoft/debugpy/issues/743#issuecomment-937743937
 
