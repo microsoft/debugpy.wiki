@@ -35,3 +35,9 @@ Check your [`ptrace_scope`](https://linux-audit.com/protect-ptrace-processes-ker
 
 See https://github.com/microsoft/debugpy/issues/743#issuecomment-937743937
 
+### Subprocess debugging isn't working when I use 'attach' configuration
+
+For attach configurations, "subProcess" in launch.json is not applicable in any attach scenario, because by the time the debuggee sees the config, it is already too late to apply the necessary changes to the process. Instead you need to use either the API - debugpy.configure(subProcess=...) - or the CLI - debugpy --configure-subProcess ... - to change it.
+
+
+
