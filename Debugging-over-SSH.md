@@ -35,8 +35,7 @@ On your windows machine, start your IDE of choice. For this example, we will sho
     "name": "Attach",
     "type": "python",
     "request": "attach",
-    "port": 5678,
-    "host": "localhost",
+    "connect": { "host": "localhost", "port": 5678 },
     "pathMappings": [
         {
             "localRoot": "${workspaceFolder}", // Maps C:\Users\user1\project1
