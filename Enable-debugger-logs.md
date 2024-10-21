@@ -10,11 +10,11 @@ In a "launch" configuration *only*, you can enable debugger logs by setting `"lo
     "logToFile": true,
 }
 ```
-When debugpy is used with [Python extension for VSCode](https://github.com/microsoft/vscode-python) (`ms-python.python`), the logs files will be stored in the folder into which the extension is installed:
+When debugpy is used with [Python Debugger extension for VSCode](https://marketplace.visualstudio.com/items?itemName=ms-python.debugpy) (`ms-python.debugpy`), the logs files will be stored in the folder into which the extension is installed:
 
-- Windows: `%USERPROFILE%\.vscode\extensions\ms-python.python-*`
+- Windows: `%USERPROFILE%\.vscode\extensions\ms-python.debugpy-*`
 
-- Unix/Mac: `~/.vscode/extensions/ms-python.python-*`
+- Unix/Mac: `~/.vscode/extensions/ms-python.debugpy-*`
 
 -- Note: to open the extensions folder from VSCode it's possible to use the command: `Extensions: Open Extensions Folder`.
 
