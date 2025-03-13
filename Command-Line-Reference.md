@@ -21,9 +21,9 @@ debugpy (or python -m debugpy)
 
 | Recipe              | Command line                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------- |
-| Running a script    | `python -m debugpy --listen 5678 --wait-for-client ./myscript.py`                   |
-| Running a module    | `python -m debugpy --listen 5678 --wait-for-client -m mymodule`                     |
-| Running code string | `python -m debugpy --listen 5678 --wait-for-client -c "import sys;print(sys.argv)"` |
+| Running a script    | `debugpy --listen 5678 --wait-for-client ./myscript.py`                   |
+| Running a module    | `debugpy --listen 5678 --wait-for-client -m mymodule`                     |
+| Running code string | `debugpy --listen 5678 --wait-for-client -c "import sys;print(sys.argv)"` |
 
 #### `--listen`
 
@@ -42,7 +42,7 @@ _Required_. Use this argument to specify the interface and port to listen on, or
 Here we start the debugger using port 5678. The assumption here is that `myscript.py` is a long running script. The command below loads the debugger and starts the script. It will not block user code from running. See details for `--wait-for-client` for more details on blocking user code.
 
 ```
-python -m debugpy --listen 5678 ./myscript.py
+debugpy --listen 5678 ./myscript.py
 ```
 
 To connect to the debugger from VS Code, you can use this configuration:
@@ -65,7 +65,7 @@ Here we start the debugger using host `0.0.0.0` (see remarks below) and port 567
 You would run this command on your remote machine or in the container. Be sure to all access to port 5676 when using remote, or map internal port to host ports if using docker container (like `docker run -p 5678:5678`).
 
 ```
-python -m debugpy --listen 0.0.0.0:5678 ./myscript.py
+debugpy --listen 0.0.0.0:5678 ./myscript.py
 ```
 
 To connect to the debugger from VS Code, you can use this configuration:
@@ -91,7 +91,7 @@ _Optional_. Use this CLI switch to block your code from running till you connect
 ##### Usage
 
 ```
-python -m debugpy --listen 5678 --wait-for-client ./myscript.py
+debugpy --listen 5678 --wait-for-client ./myscript.py
 ```
 
 ### `--log-to <path>`
@@ -112,7 +112,7 @@ Sets a debug property that must be known to the debug server before the client c
 
 Currently, the only property like that is `"subProcess"`. If you don't want the debug server to automatically inject itself into subprocesses spawned by the process you're attaching to, specify it like so:
 ```
-python -m debugpy ... --configure-subProcess false ...
+debugpy ... --configure-subProcess false ...
 ```
 This is the "attach" equivalent to the following "launch" debug configuration:
 ```json5
