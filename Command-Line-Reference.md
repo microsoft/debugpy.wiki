@@ -7,7 +7,7 @@ This is the recommended way to use the debugger. One advantage of using the CLI 
 ## Command Line
 
 ```
-python -m debugpy
+debugpy (or python -m debugpy)
     --listen | --connect
     [<host>:]<port>
     [--wait-for-client]
