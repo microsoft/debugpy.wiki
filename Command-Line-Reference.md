@@ -109,7 +109,7 @@ Use this to attach the debugger to a process that is already running. This is us
 
 ### `--parent-session-pid <pid>`
 
-Use this to debug child processes that skip a level. This might happen if say your first process is using an intermediary (that's not python) to run other python processes. In your intermediary, you'd use its parent pid as the `--parent-session-pid` value so that children would be debugged.
+_Optional_. Use this to debug child processes that are created by something other than a child python process. This might happen if say your first process is using an intermediary (that's not python) to run other python processes. In your intermediary, you'd use its parent pid as the `--parent-session-pid` value so that children would be debugged.
 
 ### `--configure-<name> <value>`
 
