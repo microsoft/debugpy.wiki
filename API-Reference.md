@@ -45,11 +45,15 @@ print('Hello World')
 
 List ordered by most frequently used to lest frequently used.
 
-### `connect(address)`
+### `connect(address, access_token, parent_session_pid)`
 
 Tells the debug server to connect to a DAP client that is accepting connections on the specified address. In Visual Studio Code, this corresponds to a `"request": "attach"` debug configuration with `"listen"`. 
 
 - `address` : address must be either a `(host, port)` tuple, as defined by the standard `socket` module for the `AF_INET` address family, or a port number by itself. If only the port is specified, host defaults to "127.0.0.1". 
+
+- `access_token` : must be the same value that was passed to the adapter via the `--server-access-token` command-line switch.
+
+- `parent_session_pid`: optional PID of the parent session to associate with. This is useful if running in a process that is not an immediate child of the parent process being debugged.
 
 ##### Usage
 
