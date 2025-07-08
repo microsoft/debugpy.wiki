@@ -13,6 +13,7 @@ debugpy (or python -m debugpy)
     [--wait-for-client]
     [--configure-<name> <value>]...
     [--log-to <path>] [--log-to-stderr]
+    [--parent-session-pid <pid>]
     <filename> | -m <module> | -c <code> | --pid <pid>
     [<arg>]...
 ```
