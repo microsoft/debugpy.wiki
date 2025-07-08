@@ -106,6 +106,10 @@ _Optional_. Use this switch to allow `debugpy` to write logs directly to `stderr
 
 Use this to attach the debugger to a process that is already running. This is useful to attach the debugger to embedded python (think Maya running python script).
 
+### `--parent-session-pid <pid>`
+
+Use this to debug child processes that skip a level. This might happen if say your first process is using an intermediary (that's not python) to run other python processes. In your intermediary, you'd use its parent pid as the `--parent-session-pid` value so that children would be debugged.
+
 ### `--configure-<name> <value>`
 
 Sets a debug property that must be known to the debug server before the client connects. Such properties can be used directly in "launch" configurations, because in that case the debuggee process after the configuration is passed. But for "attach" configurations, the process can run for a long time before it receives the debug configuration from an attaching client, and thus a different mechanism must be used to set the property values. 
