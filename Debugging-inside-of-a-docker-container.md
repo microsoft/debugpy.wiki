@@ -16,21 +16,24 @@ GDB (for attach) needs to be able to ptrace another process. It's how the attach
 
 ## 1. Allow container to run privileged 
 
-You can let the container have sudo over the environment it's running in (not recommended unless you're sure the container is safe)
+You can let the container have sudo over the environment it's running in. 
 
-Then you set this in your devcontainer.json
+You set this in your devcontainer.json
 
 ```jsonc
     "runArgs": [
     "--cap-add=SYS_PTRACE",
     "--security-opt=seccomp=unconfined",
-    "--privileged" # This allows the container to modify its host, not recommended unless you trust the container. This is way more permissive than just ptrace support
+    "--privileged" 
       ],
     "postCreateCommand": "echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope",
 ```
 
 That will let GDB ptrace another process.
 
+### ⚠️ WARNING
+
+This allows the container to modify its host, not recommended unless you trust the container. This is way more permissive than just ptrace support
 
 ## 2. Set Ptrace enabled on your host environment
 
