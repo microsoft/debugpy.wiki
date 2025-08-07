@@ -20,11 +20,11 @@ You can let the container have sudo over the environment it's running in (not re
 
 Then you set this in your devcontainer.json
 
-```
+```jsonc
     "runArgs": [
     "--cap-add=SYS_PTRACE",
     "--security-opt=seccomp=unconfined",
-    "--privileged"
+    "--privileged" # This allows the container to modify its host, not recommended unless you trust the container. This is way more permissive than just ptrace support
       ],
     "postCreateCommand": "echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope",
 ```
