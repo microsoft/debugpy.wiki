@@ -14,7 +14,7 @@ RUN apt-get update && \
 
 GDB (for attach) needs to be able to ptrace another process. It's how the attach works. There's two ways you can enable this.
 
-## Allow container to run privileged 
+## 1. Allow container to run privileged 
 
 You can let the container have sudo over the environment it's running in (not recommended unless you're sure the container is safe)
 
@@ -32,7 +32,7 @@ Then you set this in your devcontainer.json
 That will let GDB ptrace another process.
 
 
-## Set Ptrace enabled on your host environment
+## 2. Set Ptrace enabled on your host environment
 
 Before starting docker, run this in your host environment:
 
